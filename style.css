@@ -1,0 +1,35 @@
+:root {
+    --bg: #F0F4F8; --fg: #1A202C; --muted: #718096;
+    --primary: '#3182CE'; --card: '#FFFFFF'; --border: '#E2E8F0';
+}
+
+.hidden { display: none !important; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.focus-ring:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.drop-zone-active {
+    border-color: var(--primary) !important;
+    background-color: rgba(49, 130, 206, 0.05);
+}
+
+.spinner {
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top: 3px solid white;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.sidebar-open {
+    transform: translateX(0) !important;
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileConvex by Rdev</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#F0F4F8', fg: '#1A202C', muted: '#718096',
+                        primary: '#3182CE', primaryHover: '#2B6CB0',
+                        accent: '#E53E3E', card: '#FFFFFF', border: '#E2E8F0',
+                        success: '#38A169', warning: '#D69E2E'
+                    },
+                    fontFamily: { sans: ['DM Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg font-sans text-fg min-h-screen">
+
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/40 z-40 hidden overlay-transition"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-80 bg-card border-r border-border shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-5 border-b border-border flex items-center justify-between">
+            <h2 class="font-bold text-lg">Menu</h2>
+            <button id="closeSidebarBtn" class="p-2 hover:bg-gray-100 rounded-lg text-muted hover:text-fg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto">
+            <!-- Recent Files -->
+            <div class="p-4 border-b border-border">
+                <h3 class="text-sm font-semibold text-muted uppercase tracking-wider mb-3">Recent Files</h3>
+                <p class="text-xs text-muted mb-3">Your converted files will show up here.</p>
+                <div id="recentFilesList" class="space-y-2 text-sm">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="p-4 border-b border-border">
+                <h3 class="text-sm font-semibold text-muted uppercase tracking-wider mb-3">Settings</h3>
+                
+                <!-- Default Output Folder -->
+                <div class="mb-4">
+                    <label class="block font-medium mb-2 text-sm">Default Output Folder</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="outputFolderInput" class="flex-1 px-3 py-2 rounded-lg border border-border bg-bg text-sm text-muted" placeholder="Not set" readonly>
+                        <button id="selectFolderBtn" class="px-3 py-2 bg-primary hover:bg-primaryHover text-white text-sm font-medium rounded-lg transition-colors">
+                            Select
+                        </button>
+                    </div>
+                    <p class="text-xs text-muted mt-2">Sets the default save location.</p>
+                </div>
+            </div>
+
+            <!-- Help -->
+            <div class="p-4">
+                <h3 class="text-sm font-semibold text-muted uppercase tracking-wider mb-3">Help</h3>
+                <div class="space-y-3 text-sm">
+                    
+                <!-- How to Convert -->
+                <details class="group" open>
+                    <summary class="flex items-center justify-between cursor-pointer p-2 bg-gray-50 rounded-lg">
+                        <span class="font-medium text-fg">How to convert my files?</span>
+                        <svg class="w-4 h-4 transform group-open:rotate-180 transition-transform text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <div class="p-3 text-muted bg-gray-50 rounded-b-lg border-t border-border mt-1">
+                        <ol class="list-decimal list-inside space-y-1">
+                            <li>Drag & drop your file or click to browse.</li>
+                            <li>Select the format you want.</li>
+                            <li>Click "Convert Now".</li>
+                            <li>Download your new file!</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <!-- Supported Formats -->
+                <details class="group">
+                    <summary class="flex items-center justify-between cursor-pointer p-2 bg-gray-50 rounded-lg">
+                        <span class="font-medium text-fg">Supported Formats</span>
+                        <svg class="w-4 h-4 transform group-open:rotate-180 transition-transform text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <div class="p-3 text-muted bg-gray-50 rounded-b-lg border-t border-border mt-1 space-y-1">
+                        <p><strong class="text-fg">Images:</strong> PNG, JPG, WEBP, BMP, ICO.</p>
+                        <p><strong class="text-fg">Video:</strong> MP4, WEBM, GIF.</p>
+                        <p><strong class="text-fg">Audio:</strong> MP3, WAV, OGG.</p>
+                    </div>
+                </details>
+
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Header -->
+    <header class="bg-card border-b border-border shadow-sm sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button id="menuBtn" class="p-2 hover:bg-gray-100 rounded-lg transition-colors focus-ring">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                
+                <img src="https://z-cdn-media.chatglm.cn/files/6dbf9330-02ad-44c8-8273-ca140290dbac.png?auth_key=1872004263-25d7d95ab90d4c0eaea140ff4c6b403c-0-be99644e6ed38c1fd0b63967dae1b9b3" alt="FileConvex Logo" class="w-10 h-10 rounded-xl shadow-lg object-contain bg-white">
+                <div>
+                    <h1 class="font-bold text-xl text-fg">FileConvex</h1>
+                    <p class="text-xs text-muted">Universal File Converter</p>
+                </div>
+            </div>
+            <div class="text-sm font-medium text-muted flex items-center gap-1">
+                by <span class="font-bold">
+                    <span style="color:#2563EB">R</span><span style="color:#DC2626">d</span><span style="color:#D69E2E">e</span><span style="color:#16A34A">v</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-6">
+        
+        <!-- Drop Zone -->
+        <div id="dropZone" class="bg-card border-2 border-dashed border-border rounded-2xl p-12 text-center hover:border-primary transition-colors cursor-pointer relative overflow-hidden">
+            <input type="file" id="fileInput" class="absolute inset-0 opacity-0 cursor-pointer" aria-label="Upload File">
+            <div class="pointer-events-none">
+                <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Drop your file here</h3>
+                <p class="text-muted text-sm">or click to browse</p>
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div id="controls" class="mt-6 bg-card rounded-2xl shadow-sm border border-border p-6 hidden">
+            
+            <div class="flex items-center gap-4 mb-6 pb-6 border-b border-border">
+                <div class="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center text-primary text-xl">
+                    <span id="fileIcon">📄</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 id="fileName" class="font-semibold truncate">filename.png</h3>
+                    <p id="fileSize" class="text-sm text-muted">125 KB</p>
+                </div>
+                <button id="removeFileBtn" class="p-2 hover:bg-gray-100 rounded-lg text-muted hover:text-danger">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">Convert To</label>
+                <select id="formatSelect" class="w-full px-4 py-3 rounded-xl border border-border bg-bg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                </select>
+            </div>
+
+            <button id="convertBtn" class="w-full py-3 bg-primary hover:bg-primaryHover text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 focus-ring">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Convert Now
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultArea" class="mt-6 bg-card rounded-2xl shadow-sm border border-border p-6 hidden">
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto mb-4 bg-green-50 rounded-full flex items-center justify-center text-green-500">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold mb-1">Done!</h3>
+                <p id="resultText" class="text-sm text-muted mb-4">File converted successfully.</p>
+                <div class="flex gap-3 justify-center">
+                    <button id="downloadBtn" class="px-6 py-2.5 bg-primary hover:bg-primaryHover text-white font-semibold rounded-lg transition-colors">
+                        Download File
+                    </button>
+                    <button id="newConversionBtn" class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-fg font-medium rounded-lg transition-colors">
+                        New Conversion
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-fg text-white px-5 py-3 rounded-xl shadow-lg transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-3">
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
